@@ -1,75 +1,16 @@
-# ⏰ Time Sheet
+# Bay Time
 
-**Alarm-driven time tracking for Android.** Set an alarm for each job or project — when it rings, a full-screen prompt asks how many hours you worked. Type a number, hit submit, and the hours are logged for the day. No timers to remember to start and stop.
+Bay Time is a Material You Android app for keeping track of eBay auctions. Paste or share a direct item link, confirm the ending time, and choose how many minutes before the end you want a reminder. Open a saved item for the full eBay page, or use **Open in browser** to continue in your usual browser.
 
-Built with **Jetpack Compose** and a full **Material 3 / Material You** design: dynamic wallpaper colors on Android 12+, dark & light themes, rounded shape language throughout, and a custom clock-and-paper adaptive icon (with themed-icon monochrome layer).
+## Important limitations
 
----
+* This project does not use the eBay API. The optional page metadata fetch is best-effort and eBay may block it or change its markup. Always **verify the end date and time on eBay**, and enter them manually when unavailable. The listing may change after it is saved; Bay Time does not automatically track revisions, cancellations, or bid changes.
+* Direct HTTPS item URLs on ebay.com, ebay.co.uk, ebay.ca, ebay.com.au and ebay.de are supported. Expand short links in a browser first. The full listing is an embedded eBay web page, subject to eBay availability, sign-in and web restrictions. Browser sign-in is separate from the embedded view.
+* Alerts use a high-priority, alarm-sound notification rather than a continuously ringing full-screen alarm. Sound and vibration depend on Android's notification settings, Do Not Disturb, and device policy. Exact-alarm and notification access must be enabled; the app warns when missing. Alarms are rescheduled following reboot, app update, and exact-alarm permission grant, but a force-stopped app cannot receive alarms until reopened. Keep a backup reminder for important auctions.
+* Saved items are stored locally; no account or server is used. Removing an auction cancels its pending reminder. The app does not place bids.
 
-## How it works
+## Build
 
-1. **Jobs tab** — create a job (name + color) and give it an alarm schedule: a time and repeat days (e.g. *Weekdays 5:30 PM*). Each job **is** an alarm.
-2. **When the alarm rings** — a full-screen card shows the job, a live clock, and an hours field with quick picks (2 / 4 / 6 / 8 h). Snooze or dismiss if now's not the time.
-3. **Submit** — the hours are instantly written to that day in your log. The next occurrence is scheduled automatically.
-4. **Hour Log tab** — every day, card by card, with per-day totals, a Today / Week / Month summary, per-job filters, tap-to-edit entries, manual entry, and CSV export.
-5. **Settings tab** — theme (system / light / dark), Material You dynamic color, alarm style (**Tone / Vibrate / Silent**), alarm tone picker, snooze configuration, CSV export, and clear-all-data.
+Requires Android SDK 35, JDK 17 and an internet connection for Gradle dependencies. Run `./gradlew testDebugUnitTest assembleDebug`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew assembleRelease` for an **unsigned** release APK; sign it with your own Android app-signing key before distribution. Never commit a keystore or credentials. GitHub Actions runs tests and builds the unsigned APK.
 
-## Features
-
-- ⏰ Exact alarms via `AlarmManager.setAlarmClock` — survives Doze, shows the system alarm icon
-- 📴 Full-screen intent + heads-up notification with **Snooze** / **Dismiss** actions (works on the lock screen)
-- 🔁 Per-job repeat days (Mon–Sun), one-time alarms supported
-- 🧮 Decimal hours (7.5, 8.25…) with sanitizing input + half-hour steppers
-- 📅 Day-grouped history that survives job renames/deletes (entries snapshot job name & color)
-- 📤 CSV export through the system share sheet
-- 🔊 Ringing foreground service: looping tone and/or vibration, wake lock, reboot restore
-- 🎨 Material 3 everywhere: dynamic color, tonal surfaces, rounded 22–30 dp cards & sheets
-- 🌗 Dark / light / system themes
-- 🔒 100% local & offline — Room database + DataStore, zero network permissions
-
-## Icon
-
-![Time Sheet icon](docs/icon-preview.png)
-
-A timesheet page with a 5-o'clock clock on the corner — *the workday is done, log your hours*. Adaptive icon with gradient background + themed-icon monochrome layer.
-
-## Requirements
-
-- Android 8.0 (API 26) or newer
-- On Android 13+, allow notifications when first prompted
-- On Android 12+, grant the *Alarms & reminders* special access if the app asks (a banner appears in the Jobs tab when it's missing)
-
-## Build from source
-
-```bash
-# JDK 17 required
-./gradlew assembleRelease        # release APK (debug-signed unless keystore.properties exists)
-./gradlew test                   # unit tests
-```
-
-To sign release builds, create `keystore.properties` in the repo root (see `keystore.properties.example`) and point `storeFile` at your keystore. CI builds automatically fall back to debug signing when the file is absent.
-
-### Tech stack
-
-| Layer      | Library                                        |
-|------------|------------------------------------------------|
-| UI         | Jetpack Compose + Material 3 (dynamic color)   |
-| Persistence| Room, DataStore Preferences                    |
-| Alarms     | AlarmManager (exact), foreground service       |
-| Async      | Kotlin Coroutines + Flow                       |
-| DI         | Hand-rolled `AppContainer`                     |
-
-## Project structure
-
-```
-app/src/main/java/com/timesheet/app/
-├── MainActivity.kt          # 3-tab home (Jobs / Hour Log / Settings)
-├── alarm/                   # scheduler, receivers, ringing service, full-screen activity
-├── data/                    # Room DB, models, settings (DataStore), repository
-├── ui/                      # Compose screens, view models, theme, shared components
-└── util/                    # scheduling math, formatting, CSV
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+This project began as [TimeSheet](https://github.com/toddsmith456/timesheet_pub); see the MIT license.
