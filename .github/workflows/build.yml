@@ -1,8 +1,12 @@
-name: Build
+name: Build and release
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,10 +18,15 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
+      - run: ./gradlew testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: BayTime-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+          name: Bay-Time-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish debug APK to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            Debug-signed APK for testing. Enable precise alarms and notifications and verify the auction end time against eBay. Listing details may change and are not automatically refreshed.

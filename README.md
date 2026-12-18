@@ -11,6 +11,6 @@ Bay Time is a Material You Android app for keeping track of eBay auctions. Paste
 
 ## Build
 
-Requires Android SDK 35, JDK 17 and an internet connection for Gradle dependencies. Run `./gradlew testDebugUnitTest assembleDebug`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew assembleRelease` for an **unsigned** release APK; sign it with your own Android app-signing key before distribution. Never commit a keystore or credentials. GitHub Actions runs tests and builds the unsigned APK.
+Requires Android SDK 35, JDK 17 and an internet connection for Gradle dependencies. Run `./gradlew testDebugUnitTest assembleDebug`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew assembleRelease` for an **unsigned** release APK; sign it with your own Android app-signing key before distribution. Never commit a keystore or credentials. GitHub Actions runs tests and builds a debug-signed APK; pushing a version tag publishes that APK as a GitHub Release. Debug builds are for testing, not production distribution.
 
 This project began as [TimeSheet](https://github.com/toddsmith456/timesheet_pub); see the MIT license.
