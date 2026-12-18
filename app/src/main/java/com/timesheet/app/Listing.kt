@@ -24,7 +24,7 @@ suspend fun preview(url: String): Preview = withContext(Dispatchers.IO) {
         val title = doc.selectFirst("meta[property=og:title]")?.attr("content")?.takeIf { it.isNotBlank() } ?: doc.title().takeIf { it.isNotBlank() }
         val html = doc.html()
         val raw = Regex("\"(?:endDate|endTime|auctionEndTime)\"\\s*:\\s*\"([^\"]+)\"", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
-        val end = raw?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrElse { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() } }
+        val end = raw?.let { value -> runCatching { Instant.parse(value).toEpochMilli() }.getOrElse { runCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrNull() } }
         Preview(title, end)
     } catch (_: Exception) { Preview(null, null) }
 }
