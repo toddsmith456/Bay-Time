@@ -21,8 +21,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee build-output.log || {
-            grep -E '^e: |^error:|^\* What went wrong:|^> ' build-output.log | tail -35 | while IFS= read -r line; do echo "::error::$line"; done
+          ./gradlew testDebugUnitTest assembleDebug --console=plain 2>&1 | tee build-output.log || {
+            message=$(tail -80 build-output.log | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error::$message"
             exit 1
           }
       - uses: actions/upload-artifact@v4
